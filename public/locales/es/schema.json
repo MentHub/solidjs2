@@ -1,0 +1,14 @@
+{
+  "schema.city_min_2char": "Se requieren al menos 2 caracteres.",
+  "schema.country.invalid": "Seleccione un país",
+  "schema.date.invalid": "Fecha inválida.",
+  "schema.email.invalid": "Correo electrónico inválido",
+  "schema.file.too_large": "El archivo es demasiado grande.",
+  "schema.file.unsupported": "Archivo no compatible.",
+  "schema.image.invalid": "No es una imagen válida.",
+  "schema.language.invalid": "Seleccione un idioma",
+  "schema.timezone.invalid": "Zona horaria inválida",
+  "schema.url.invalid": "URL inválida",
+  "schema.year.max_2100": "El año debe ser menor que 2100",
+  "schema.year.min_1900": "El año debe ser como mínimo 1900"
+}

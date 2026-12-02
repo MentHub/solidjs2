@@ -1,0 +1,21 @@
+{
+  "app_signup.city_label": "City",
+  "app_signup.login_desc": "Create an account at logify or use an existing account.",
+  "app_signup.login_with_logify": "Login with Logify",
+  "app_signup.phone_invalid": "Invalid phone number",
+  "app_signup.progress.cleaning_task": "Cleaning up",
+  "app_signup.progress.completing_signup": "Completing signup",
+  "app_signup.progress.completing_task": "Completing task",
+  "app_signup.progress.creating_account": "Creating account",
+  "app_signup.progress.creating_profile": "Creating profile",
+  "app_signup.progress.preparing_data": "Preparing data",
+  "app_signup.signup": "Signup",
+  "app_signup.signup_code": "Enter Signup Code",
+  "app_signup.signup_code_desc": "Enter your signup code to complete your signup.",
+  "app_signup.signup_code_invalid": "Invalid signup code",
+  "app_signup.signup_code_label": "Signup Code",
+  "app_signup.signup_code.all_used": "Signup code is used",
+  "app_signup.signup_code.expired": "Signup code has expired",
+  "app_signup.signup_cta": "Sign up",
+  "app_signup.welcome": "Welcome!"
+}

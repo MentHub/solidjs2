@@ -1,0 +1,23 @@
+{
+  "schedule.review.invalid_issue": "Problema inválido",
+  "schedule.review.invalid_tag": "Etiqueta inválida",
+  "schedule.review.message_min_20char": "Se requieren al menos 20 caracteres.",
+  "schedule.status.BothJoined": "",
+  "schedule.status.CallCancelled": "Cancelada",
+  "schedule.status.CallCompleted": "Llamada completada",
+  "schedule.status.CallOngoing": "",
+  "schedule.status.CallReconnecting": "",
+  "schedule.status.Cancelled": "Cancelado",
+  "schedule.status.Confirmed": "Confirmado",
+  "schedule.status.Expired": "Perdida",
+  "schedule.status.MenteeDropped": "",
+  "schedule.status.MenteeJoined": "",
+  "schedule.status.MenteeNoShow": "",
+  "schedule.status.MentorDropped": "",
+  "schedule.status.MentorJoined": "",
+  "schedule.status.MentorNoShow": "",
+  "schedule.status.NoneJoined": "",
+  "schedule.status.Rejected": "Rechazado",
+  "schedule.status.Requested": "Solicitado",
+  "schedule.status.Withdrawn": "Retirado"
+}

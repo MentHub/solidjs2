@@ -23,7 +23,8 @@
       "@schema/*": ["./@schema/*"],
       "@app/*": ["./src/@app/*"],
       "@config/*": ["./src/@config/*"],
-      "~sample/*": ["./src/~sample/*"]
+      "~sample/*": ["./src/~sample/*"],
+      "~nearme/*": ["./src/~nearme/*"]
     }
   }
 }

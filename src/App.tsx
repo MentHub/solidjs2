@@ -1,4 +1,4 @@
-import { createRouter, css, Loading, Title } from '@config/solidjs';
+import { createRouter, css, isServer, Loading, Title } from '@config/solidjs';
 
 const HomePage = () => (
   <home
@@ -15,11 +15,46 @@ const HomePage = () => (
   </home>
 );
 
+const routeModules = {
+  sample: () => import('~sample/SampleRoutes'),
+  nearme: () => import('~nearme/NearmeRoutes'),
+};
+
+type PreloadableRoute = {
+  component?: { preload?: () => Promise<unknown> };
+  children?: unknown;
+};
+
+const preloadRoutes = (routes: readonly PreloadableRoute[]): Promise<unknown> =>
+  Promise.all(
+    routes.map((route) =>
+      Promise.all([
+        route.component?.preload?.(),
+        Array.isArray(route.children) && preloadRoutes(route.children),
+      ])
+    )
+  );
+
+/**
+ * Loads every domain router and its lazy pages. On the server it runs at
+ * startup: a cold module load is async, and the stream would flush <head>
+ * before a page's `deferStream` data (title/meta) has even started loading.
+ */
+export const preloadAllRoutes = () =>
+  Promise.all(
+    Object.values(routeModules).map((load) =>
+      load().then((mod) => preloadRoutes(mod.default))
+    )
+  );
+
+if (isServer) void preloadAllRoutes();
+
 // Stateless and shared by every request; hooks (useParams…) carry the session.
 const Router = createRouter({
   routes: [
     { path: '/', component: HomePage },
-    { path: '/sample', children: () => import('~sample/SampleRoutes') },
+    { path: '/sample', children: routeModules.sample },
+    { path: '/near-me', children: routeModules.nearme },
   ],
 });
 

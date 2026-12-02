@@ -5,7 +5,9 @@ const QR_DIR = path.resolve('public/qr');
 
 type MhLang = 'en' | 'zh' | 'es' | 'fr' | 'pt' | 'ru' | 'id' | 'ja' | 'de';
 const lang: MhLang[] = [
-  'en' /*'es', 'fr', 'zh',  'pt', 'ru', 'id', 'ja', 'de'*/,
+  'en',
+  'es',
+  'fr' /*, 'zh',  'pt', 'ru', 'id', 'ja', 'de'*/,
 ];
 
 const documents: Record<string, { p: string; c: string; a: string }> = {};

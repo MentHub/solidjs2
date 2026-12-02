@@ -1,0 +1,17 @@
+{
+  "account.feedback.message.min_10_char": "",
+  "account.feedback.type.required": "",
+  "account.id.code.min_5_char": "",
+  "account.id.transfer.code_required": "",
+  "account.id.transfer.name_should_be_3_char": "",
+  "account.id.transfer.pin_must_be_4_digit": "",
+  "account.id.transfer.pin_required": "",
+  "account.id.transfer.pin.4_digit": "",
+  "account.tree.code.invalid": "",
+  "account.tree.code.require_io01": "",
+  "account.tree.count.min_1": "",
+  "account.tree.id.min_1": "",
+  "account.tree.name.min_1_char": "",
+  "account.tree.offset.max_24": "",
+  "account.tree.offset.min_minus_24": ""
+}

@@ -1,0 +1,10 @@
+{
+  "mentoring.new_meeting.message_min_10char": "Se requieren al menos 10 caracteres.",
+  "mentoring.new_meeting.topic_min_10char": "Se requieren al menos 10 caracteres.",
+  "mentoring.profile.achievement_min_3char": "Se requieren al menos 3 caracteres.",
+  "mentoring.profile.city.min_2_char": "Se requieren al menos 2 caracteres.",
+  "mentoring.profile.skill_min_2char": "Se requieren al menos 2 caracteres.",
+  "mentoring.profile.study.course_min_2char": "Se requieren al menos 2 caracteres.",
+  "mentoring.profile.study.institute_min_3char": "Se requieren al menos 3 caracteres.",
+  "mentoring.profile.work.company_min_2char": "Se requieren al menos 2 caracteres."
+}

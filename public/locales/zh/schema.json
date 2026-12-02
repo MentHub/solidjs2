@@ -1,0 +1,14 @@
+{
+  "schema.city_min_2char": "",
+  "schema.country.invalid": "",
+  "schema.date.invalid": "",
+  "schema.email.invalid": "",
+  "schema.file.too_large": "",
+  "schema.file.unsupported": "",
+  "schema.image.invalid": "",
+  "schema.language.invalid": "",
+  "schema.timezone.invalid": "",
+  "schema.url.invalid": "",
+  "schema.year.max_2100": "",
+  "schema.year.min_1900": ""
+}

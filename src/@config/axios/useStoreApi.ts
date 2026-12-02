@@ -40,20 +40,30 @@ export const useStoreApi = <T extends { res: any; req: any }, K>(props: {
   /** Merge `response` into the slot for `key`. Runs on the client only. */
   setResponse: (key: K, response: TResponse<T>) => void;
   hideErrorAlert?: boolean;
+  /**
+   * SSR: hold the first flush (including `<head>`) until this read lands, so
+   * data-driven `<Title>`/`<Meta>` are in the initial HTML instead of
+   * streaming in as patches. Use for the data a page's head depends on.
+   */
+  deferStream?: boolean;
 }) => {
   // Must stay serializable (SSR → hydration): only the key and the response.
   const source = createMemo<
     { key: K; cached: true } | { key: K; response: TResponse<T> }
-  >(() => {
-    const key = props.key();
-    // untracked: writing the slot later must not restart this read
-    if (untrack(() => props.slot(key)?.dataUpdatedAt))
-      return { key, cached: true };
-    return handleApi({
-      route: props.route(key),
-      hideErrorAlert: props.hideErrorAlert,
-    }).then((response) => ({ key, response }));
-  });
+  >(
+    () => {
+      const key = props.key();
+      // untracked: writing the slot later must not restart this read
+      if (untrack(() => props.slot(key)?.dataUpdatedAt))
+        return { key, cached: true };
+      return handleApi({
+        route: props.route(key),
+        hideErrorAlert: props.hideErrorAlert,
+      }).then((response) => ({ key, response }));
+    },
+    // read once: a stream can only be held at creation
+    { deferStream: untrack(() => props.deferStream) }
+  );
 
   // The apply phase never runs on the server.
   createEffect(source, (value) => {

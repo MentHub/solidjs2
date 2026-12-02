@@ -1,0 +1,21 @@
+{
+  "app_signup.city_label": "",
+  "app_signup.login_desc": "",
+  "app_signup.login_with_logify": "",
+  "app_signup.phone_invalid": "",
+  "app_signup.progress.cleaning_task": "",
+  "app_signup.progress.completing_signup": "",
+  "app_signup.progress.completing_task": "",
+  "app_signup.progress.creating_account": "",
+  "app_signup.progress.creating_profile": "",
+  "app_signup.progress.preparing_data": "",
+  "app_signup.signup": "",
+  "app_signup.signup_code": "",
+  "app_signup.signup_code_desc": "",
+  "app_signup.signup_code_invalid": "",
+  "app_signup.signup_code_label": "",
+  "app_signup.signup_code.all_used": "",
+  "app_signup.signup_code.expired": "",
+  "app_signup.signup_cta": "",
+  "app_signup.welcome": ""
+}

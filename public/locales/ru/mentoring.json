@@ -1,0 +1,10 @@
+{
+  "mentoring.new_meeting.message_min_10char": "",
+  "mentoring.new_meeting.topic_min_10char": "",
+  "mentoring.profile.achievement_min_3char": "",
+  "mentoring.profile.city.min_2_char": "",
+  "mentoring.profile.skill_min_2char": "",
+  "mentoring.profile.study.course_min_2char": "",
+  "mentoring.profile.study.institute_min_3char": "",
+  "mentoring.profile.work.company_min_2char": ""
+}

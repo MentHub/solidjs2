@@ -1,0 +1,11 @@
+{
+  "networking.cards_url.consecutive_hyphen": "",
+  "networking.cards_url.hyphen_position": "",
+  "networking.cards_url.invalid_char": "",
+  "networking.cards_url.min_4_char": "",
+  "networking.cards_url.must_contain_alphabet": "",
+  "networking.cards_url.reserved": "",
+  "networking.cards.min_1_char": "Se requiere al menos 1 carácter.",
+  "networking.tag.at_least_1char": "Se requiere al menos 1 carácter.",
+  "networking.tag.required_merge_tag_id": "ID de etiqueta de fusión requerido"
+}

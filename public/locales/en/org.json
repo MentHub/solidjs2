@@ -1,0 +1,4 @@
+{
+  "org.event.country.required_2_char": "Require 2 char",
+  "org.event.postal_code.min_5_char": "Minimum 5 char"
+}

@@ -35,6 +35,7 @@ export const createViteConfig = (ssr: boolean) =>
         { find: '@app', replacement: '/src/@app' },
         { find: '@config', replacement: '/src/@config' },
         { find: '~sample', replacement: '/src/~sample' },
+        { find: '~nearme', replacement: '/src/~nearme' },
       ],
     },
   });

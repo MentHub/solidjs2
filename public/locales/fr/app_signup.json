@@ -1,0 +1,21 @@
+{
+  "app_signup.city_label": "Ville",
+  "app_signup.login_desc": "Créez un compte sur Logify ou utilisez un compte existant.",
+  "app_signup.login_with_logify": "Se connecter avec Logify",
+  "app_signup.phone_invalid": "Numéro de téléphone invalide",
+  "app_signup.progress.cleaning_task": "Nettoyage en cours",
+  "app_signup.progress.completing_signup": "Finalisation de l’inscription",
+  "app_signup.progress.completing_task": "Tâche en cours",
+  "app_signup.progress.creating_account": "Création du compte",
+  "app_signup.progress.creating_profile": "Création du profil",
+  "app_signup.progress.preparing_data": "Préparation des données",
+  "app_signup.signup": "Inscription",
+  "app_signup.signup_code": "Saisissez le code d’inscription",
+  "app_signup.signup_code_desc": "Saisissez votre code d’inscription pour terminer votre inscription.",
+  "app_signup.signup_code_invalid": "Code d’inscription invalide",
+  "app_signup.signup_code_label": "Code d’inscription",
+  "app_signup.signup_code.all_used": "Le code d’inscription a déjà été utilisé",
+  "app_signup.signup_code.expired": "Le code d’inscription a expiré",
+  "app_signup.signup_cta": "S’inscrire",
+  "app_signup.welcome": "Bienvenue !"
+}

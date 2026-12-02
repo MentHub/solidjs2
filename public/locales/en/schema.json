@@ -1,0 +1,14 @@
+{
+  "schema.city_min_2char": "Minimum 2 characters are required.",
+  "schema.country.invalid": "Select Country",
+  "schema.date.invalid": "Invalid date.",
+  "schema.email.invalid": "Invalid Email",
+  "schema.file.too_large": "The file is too large",
+  "schema.file.unsupported": "File not supported",
+  "schema.image.invalid": "Not a valid image",
+  "schema.language.invalid": "Select Language",
+  "schema.timezone.invalid": "Invalid Timezone",
+  "schema.url.invalid": "Invalid URL",
+  "schema.year.max_2100": "Year should be less than 2100",
+  "schema.year.min_1900": "Year should be minimum 1900"
+}

@@ -1,0 +1,104 @@
+[
+ {
+  "id": "BMRZ-hbU5T3",
+  "topic": "Sports",
+  "qa": [
+   {
+    "id": "T3B5-hbU5xl",
+    "q": "Kids' Soccer classes in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795293490-cover_pic.png",
+     "activity_type": "class",
+     "category": "sports,fitness",
+     "search_query": "soccer",
+     "brief": "Looking for soccer classes in {{city}} for your child? Soccer is a fun and exciting sport that helps children stay active, develop teamwork, and build confidence. Whether your child is a beginner or an experienced player",
+     "age_month": ""
+    }
+   },
+   {
+    "id": "JBK5-hbUAEo",
+    "q": "Swimming classes in  {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795294339-cover_pic.png",
+     "activity_type": "class",
+     "category": "sports,fitness",
+     "search_query": "swim swimmer swimming",
+     "brief": "Looking for swimming lessons for children in {{city}}? Explore swimming classes, local programs, and swimming options for children.",
+     "age_month": ""
+    }
+   },
+   {
+    "id": "UJeG-hbUAHd",
+    "q": "Swimming Classes for Children with Disabilities in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795363131-cover_pic.png",
+     "activity_type": "class",
+     "category": "sports,fitness",
+     "search_query": "adaptive aquatics adapt swim inclusion",
+     "brief": "Looking for swimming lessons for children with special needs in {{city}}? Explore adaptive and inclusive swimming classes, local programs, and swimming options for children with disabilities.",
+     "age_month": ""
+    }
+   },
+   {
+    "id": "XRgD-hbDTAB",
+    "q": "Indoor Activities for Kids in Winter in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795623417-cover_pic.png",
+     "activity_type": "",
+     "category": "",
+     "search_query": "indoor track swim dance music guitar piano soccer ",
+     "brief": "Discover the best indoor activities for kids in  this winter, including indoor cycling, tennis, soccer, swimming, tai chi, dance, and creative classes.",
+     "age_month": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "S3eH-hbUlz6",
+  "topic": "Arts",
+  "qa": [
+   {
+    "id": "nLhT-hbUlIv",
+    "q": "Piano Classes in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795717049-cover_pic.png",
+     "activity_type": "",
+     "category": "",
+     "search_query": "piano",
+     "brief": "Find piano classes in {{city}} for children and beginners. Explore piano lessons, private teachers, group classes, and music programs for different ages.",
+     "age_month": ""
+    }
+   },
+   {
+    "id": "3SZa-hbSOoS",
+    "q": "Guitar Classes in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795883901-cover_pic.png",
+     "activity_type": "",
+     "category": "",
+     "search_query": "guitar",
+     "brief": "Find guitar classes in {{city}} for children and beginners. Explore acoustic guitar, electric guitar, private lessons, and group music classes.",
+     "age_month": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "sAEV-hbSO8o",
+  "topic": "STEM",
+  "qa": [
+   {
+    "id": "ctRV-hbSnz1",
+    "q": "Robotic classes in {{city}}",
+    "m": {
+     "cover_pic": "https://b.ldat.es/file/p-files/172/8fLd-hdc1DW/eaiX-hdc1T5/1795897944-cover_pic.png",
+     "activity_type": "",
+     "category": "",
+     "search_query": "robotic",
+     "brief": "Discover robotics classes in {{city}} for kids of different ages. Explore local robotics programs, coding activities, STEM learning opportunities, schedules, and hands-on workshops to find the right activity for your child.",
+     "age_month": ""
+    }
+   }
+  ]
+ }
+]

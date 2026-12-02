@@ -1,0 +1,23 @@
+{
+  "schedule.review.invalid_issue": "Invalid issue",
+  "schedule.review.invalid_tag": "Invalid tag",
+  "schedule.review.message_min_20char": "Minimum 20 characters are required.",
+  "schedule.status.BothJoined": "",
+  "schedule.status.CallCancelled": "Cancelled",
+  "schedule.status.CallCompleted": "Call completed",
+  "schedule.status.CallOngoing": "",
+  "schedule.status.CallReconnecting": "",
+  "schedule.status.Cancelled": "Cancelled",
+  "schedule.status.Confirmed": "Confirmed",
+  "schedule.status.Expired": "Missed",
+  "schedule.status.MenteeDropped": "",
+  "schedule.status.MenteeJoined": "",
+  "schedule.status.MenteeNoShow": "",
+  "schedule.status.MentorDropped": "",
+  "schedule.status.MentorJoined": "",
+  "schedule.status.MentorNoShow": "",
+  "schedule.status.NoneJoined": "",
+  "schedule.status.Rejected": "Rejected",
+  "schedule.status.Requested": "Requested",
+  "schedule.status.Withdrawn": "Withdrawn"
+}
