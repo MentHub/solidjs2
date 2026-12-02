@@ -1,0 +1,16 @@
+build
+app.config.timestamp_*.js
+
+# Environment
+.env
+.env.development
+.env.test
+.env.prod
+.scripts/.backend-branch
+
+# dependencies
+/node_modules
+
+# System Files
+.DS_Store
+Thumbs.db
