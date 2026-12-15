@@ -1,4 +1,4 @@
-import { getUnicodeSubset, isLocale, Locale } from '@app/locale';
+import { getUnicodeSubset, isAppLocale, TAppLocale } from '@app/locale';
 import { appDimensions, AppDimensions } from '@app/utils/appDimensions';
 import { getLanguage } from '@app/utils/getLanguage';
 import { setLanguage } from '@config/i18n';
@@ -55,13 +55,13 @@ export const AppStore = createRoot(() => {
   });
 
   // in place: a new array would re-render every reader of the subset list
-  const setSubset = (ln: Locale) =>
+  const setSubset = (ln: TAppLocale) =>
     setStore((s) => {
       const subset = s.state.i18n.subset;
       subset.splice(0, subset.length, ...getUnicodeSubset(ln).reverse());
     });
 
-  const setLocale = (ln: Locale) => {
+  const setLocale = (ln: TAppLocale) => {
     setStore('state', 'i18n', 'language', ln);
     setStore('state', 'i18n', 'languageInit', true);
     setSubset(ln);
@@ -91,12 +91,12 @@ export const AppStore = createRoot(() => {
     // localStorage) always holds the language on screen.
     const urlLanguage = new URLSearchParams(location.search).get('l');
     const ln = (
-      isLocale(urlLanguage)
+      isAppLocale(urlLanguage)
         ? urlLanguage
         : persisted.i18n.languageInit
         ? persisted.i18n.language
         : getLanguage(navigator.languages.join(','))
-    ) as Locale;
+    ) as TAppLocale;
     setStore('state', 'i18n', 'language', ln);
     setSubset(ln);
     // also the first load in CSR (the language was unknown until now)

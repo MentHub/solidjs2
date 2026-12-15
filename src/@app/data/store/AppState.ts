@@ -1,4 +1,9 @@
-import { Locale, locales, UnicodeSubset, unicodeSubset } from '@app/locale';
+import {
+  appLocales,
+  TAppLocale,
+  UnicodeSubset,
+  unicodeSubset,
+} from '@app/locale';
 import { preferences } from '@app/utils/preferences';
 import { browserTimezone, renderedIntl } from '@config/intl';
 import { ZIsoTimezoneHelper } from '@schema/helper/iso-timezone.helper';
@@ -10,7 +15,7 @@ const ZAppState = object({
   fcmTokenHash: string.optional(),
   i18n: object({
     languageInit: boolean,
-    language: z.enum(locales),
+    language: z.enum(appLocales),
     subset: array(z.enum(Object.keys(unicodeSubset) as UnicodeSubset[])),
     timezone: ZIsoTimezoneHelper,
     currentYear: number,
@@ -37,7 +42,7 @@ export const initialAppState: TAppState = {
   loggedIn: false,
   i18n: {
     languageInit: false,
-    language: (renderedIntl?.locale as Locale | undefined) ?? 'en',
+    language: (renderedIntl?.locale as TAppLocale | undefined) ?? 'en',
     subset: ['latin'],
     timezone: renderedIntl?.timeZone ?? browserTimezone(),
     currentYear: new Date().getFullYear(),

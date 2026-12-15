@@ -266,7 +266,11 @@ handleApi({
 });
 ```
 
-- Call only from pages, modals and `*Routes.tsx`.
+- Call only from pages, modals and `*Routes.tsx`, inside `onBrowser`, an
+  event handler or an effect's `apply`, never directly in a component body:
+  once the page is live (any client navigation) it writes the slot at once,
+  and a store write while rendering throws (`REACTIVE_WRITE_IN_OWNED_SCOPE`)
+  and halts the app.
 - A call with `setResponse` is a browser call: skipped on the server, and
   held until the page is live during hydration. Data the server must render
   (SEO pages, titles) goes through `createHandleApiResource` instead:
@@ -448,6 +452,9 @@ Current violations to fix when touched:
 - `createEffect(read, apply)` takes two functions: `read` tracks and returns a
   value, `apply` does the side effect with it (browser only). `apply` reads
   nothing reactive: return what it needs from `read`.
+  `apply` runs only when `read` returns a different value: to react to any
+  change of an object, return all of it (`JSON.stringify(store.x)`), not a
+  summary such as `Object.keys(x).length > 0`.
 - Props and signals are read in JSX, memos or `read` functions, never copied
   into a `const` in the body (`const tz = props.x.tz` freezes it). Same for
   `<For>` row callbacks: they run once per row, so derive inside with

@@ -2,13 +2,7 @@ import { LocationStore } from '@app/data/store/Location.store';
 import { Loading } from '@app/view/theme/Loading';
 import { handleApi } from '@config/axios';
 import { t } from '@config/i18n';
-import {
-  Component,
-  createSignal,
-  css,
-  onBrowser,
-  Show,
-} from '@config/solidjs';
+import { Component, createSignal, css, onBrowser, Show } from '@config/solidjs';
 import { screen } from '@config/style';
 import { getSavedActivities } from '~activities/data/api/get';
 import { ActivityStore } from '~activities/data/store/Activity.store';
@@ -23,12 +17,17 @@ export const SavedActivitiesPage: Component = () => {
 
   const [query, setQuery] = createSignal('');
 
-  handleApi({
-    route: getSavedActivities(),
-    setResponse: (responseBody) => {
-      setActivityStore('saved', responseBody);
-    },
-  });
+  // browser only, once live: a store write while the page renders throws
+  // (REACTIVE_WRITE_IN_OWNED_SCOPE), and on a client navigation the page
+  // is already live, so handleApi would write `isReady` at once
+  onBrowser(() =>
+    handleApi({
+      route: getSavedActivities(),
+      setResponse: (responseBody) => {
+        setActivityStore('saved', responseBody);
+      },
+    })
+  );
 
   const activities = () => activityStore.saved.data?.activities ?? [];
 

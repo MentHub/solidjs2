@@ -96,16 +96,19 @@ export const ActivitiesPage: Component = () => {
 
   const debouncedSearch = debounce(() => searchForm.submit());
 
-  const hasSearchRequest = () => {
+  // the search inputs as one value: serializing reads (tracks) every field,
+  // so any change (postal code, distance, a filter) is a new value and
+  // searches again; '' while nothing is set
+  const searchInputs = () => {
     const fixed = activityStore.form.search.request?.body.fixed;
     const filters = activityStore.form.search.request?.body.filters;
-    return (
-      Object.keys(fixed || {}).length + Object.keys(filters || {}).length > 0
-    );
+    const hasInput =
+      Object.keys(fixed || {}).length + Object.keys(filters || {}).length > 0;
+    return hasInput ? JSON.stringify({ fixed, filters }) : '';
   };
 
-  createEffect(hasSearchRequest, (has) => {
-    if (has) debouncedSearch();
+  createEffect(searchInputs, (inputs) => {
+    if (inputs) debouncedSearch();
   });
 
   onCleanup(() => debouncedSearch.cancel());

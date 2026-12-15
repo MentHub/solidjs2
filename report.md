@@ -99,7 +99,7 @@ New files:
   - **In the browser** a page seen before shows its cached answer at once and refreshes it in the background. During that refresh the response reads `isReady: false` while keeping its data, so `Loading` shows the green bar over the cached content, as a `handleApi` slot does. This covers a `Link` click on the current page (it remounts the page through `/!`).
   - The store slot becomes a one-way cache of the latest answer.
   - **Retry:** the returned response has a `reFetch` that reloads the page's own data, so `ErrorCard` shows its Retry button on these pages too. In the original, Retry only existed for `handleApi` slots. While it reloads, the response reads as not ready, so `Loading` shows the loading bar. The reload starts one tick after the click; started at the same moment, Solid kept the bar off screen until the answer landed.
-- **The websocket client moved** from `@app/utils/websocket.ts` to `@config/axios/websocket.ts` (exported from `@config/axios`), so it imports nothing from `@app`. The app hands it its message handler: `socket.onMessage = websocketMessageHandler`. `App.tsx` starts it in the browser for CSR and the Capacitor apps only (the original had `socket.start()` commented out) and reconnects on login or logout (`changeUser`). SSR builds never open it (new `__SSR__` build flag): the website calls the API over HTTP.
+- **The websocket client moved** from `@app/utils/websocket.ts` to `@config/axios/websocket.ts` (exported from `@config/axios`), so it imports nothing from `@app`. The app hands it its message handler: `socket.onMessage = websocketMessageHandler`. `App.tsx` starts it in the browser for CSR and the Capacitor apps only (the original had `socket.start()` commented out) and reconnects on login or logout (`changeUser`). It starts only once the first session answer is in (one effect over `authStore.session.isReady` and the login), so it connects as the right user and isn't restarted by that first answer; `stop()` leaves a still-connecting socket to its own `onopen` (closing it logged "closed before the connection is established"). SSR builds never open it (new `__SSR__` build flag): the website calls the API over HTTP.
 
 ### 2.4 `@config/i18n`
 
@@ -200,8 +200,12 @@ The original created a resource per namespace, tied to `AppStore`
 request, so the browser can format the same way during hydration.
 Its head carries the original's viewport (`viewport-fit=cover` for the
 Capacitor safe areas), app-name and theme-colour meta tags, the Font Awesome
-stylesheet and Fredoka One (the only Google font in use; Baloo 2 and Chewy
-were loaded but never referenced). The default description is a `<Meta>` in
+stylesheet. It no longer loads Google Fonts: the original's stylesheet
+(Baloo 2, Chewy, Fredoka One) was render-blocking on every page, and only
+Fredoka One was used, by the home page's hand-drawn headings. Fredoka One is
+now an `@font` font (`fredoka-one`, Fontsource on jsDelivr like Poppins,
+`latin` only) that `HomePage` loads with `useFont` in its body, so each
+server render of `/app` carries its `@font-face` and no other page loads it. The default description is a `<Meta>` in
 `App.tsx` (`t('app.meta.description')`), so a page's own description
 replaces it. SSR web builds also link `/.web-app-manifest.json` and
 `/.web-app-origin-association`; `.config/webAppFiles.ts` emits them into
@@ -226,10 +230,19 @@ first in-app navigation.
   - Replacing a whole object or array re-renders everything that reads it.
   - Solid warns about it in dev (`IMMUTABLE_UPDATE_IN_STORE`).
 - **Both setter forms work:** the Solid 1 path form `setStore('a', 'b', v)` still works through the wrapper, and new code may use drafts.
+- **`undefined` keeps the key:** Solid 1 deleted a property set to `undefined`; Solid 2 keeps it. `setStorePath` (used by `validateRequestOrSetStoreError`) created missing parents only when the key was absent, so after any `handleApi` request (which writes `error: undefined`) every later `validate` threw `Cannot set properties of undefined (setting 'request')`. A form then worked once: the postal code drawer's second save, and every search after the first. It now also creates the parent when it is `null`/`undefined`.
+- **Multi-select filters** (category, type) merged into the stored list in place (`reconcile`) instead of replacing it.
+- **Session user** (`handleSessionResponse`) merged into `state.user` in place; a new object on every session answer replaced `user.pic` each time.
+- **No store writes while rendering:** Solid 2 throws on them (`REACTIVE_WRITE_IN_OWNED_SCOPE`) and stops all updates (`REACTIVITY_HALTED`). `SavedActivitiesPage` called `handleApi` in its body: fine on a direct load (it waits until live), but on a client navigation it wrote `isReady` at once, so opening saved activities from the tabbar froze the app. It now calls it in `onBrowser`.
 
 ### 5.2 Effects and reactivity
 
 - **Two-part effects:** `createEffect(read, apply)` replaces `createEffect(() => …)`. `read` tracks and returns plain values; `apply` does the side effect and reads nothing reactive. `apply` runs only in the browser.
+  - An effect must not track what its own `apply` writes (`EFFECT_WRITES_OWN_SOURCE`): `ActivitiesLayout` read `saved.isReady` and its request wrote it; it now tracks the login only (`untrack` for the check).
+  - Derived UI reads the router directly, not `LocationStore`'s copy (written by an effect after each navigation): the tabbars' `active` checks read `useLocation()`, so links don't render one frame with a stale path (`EFFECT_RELAY_TEAR`).
+  - `useFont` reads the language subsets once, untracked (called while `HomePage` renders: `STRICT_READ_UNTRACKED`).
+  - `SiteFrame` wraps the page in its own `<Loading on={location.pathname}>`: while a page's code or data loads, the navbar and footer show with a skeleton instead of the previous screen held (`SILENT_HOLD`, e.g. `/` → `/app`).
+  - `apply` runs only when `read` returns a different value. A Solid 1 effect re-ran on every store value it read; a `read` that returns a summary (a boolean) loses that. The activities search returned "has any filter" and searched only once; it now returns the filters serialized (`JSON.stringify`), so every change searches.
 - **No copying into consts:** props and signals are not copied into a `const` in the body. Derive with a function or `createMemo`.
   - The original had several of these, which froze timezones in `ProgramCard`, `ProgramSessionRow` and the calendar.
 - **Writable derived signals:** `createSignal(() => default)` replaces "effect copies a value into a signal" (calendar `selectedDay`, `ReadMoreText`).

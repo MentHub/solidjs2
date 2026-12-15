@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE, isLocale } from '@app/locale';
+import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE, isAppLocale } from '@app/locale';
 import { initRequestIntl } from '@config/intl';
 
 const isTimeZone = (timeZone: string | null): timeZone is TTimezoneISO => {
@@ -26,7 +26,7 @@ export const registerRequestIntl = () =>
     const timeZone = request.headers.get('cf-timezone');
     const l = new URL(request.url).searchParams.get('l');
     return {
-      locale: isLocale(l) ? l : DEFAULT_LANGUAGE,
+      locale: isAppLocale(l) ? l : DEFAULT_LANGUAGE,
       timeZone: isTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE,
     };
   });

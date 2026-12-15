@@ -8,7 +8,8 @@ import { BrushSwipe } from '~app/view/ui/BrushStroke';
 import { BurstRays } from '~app/view/ui/BurstRays';
 import { FooterStoreBadges } from '~app/view/blocks/global/FooterStoreBadges';
 
-export const hand = "'Fredoka One','Comic Sans MS',sans-serif";
+// Fredoka One, loaded by HomePage (`@font`, `fredoka-one`)
+export const hand = "'fredoka-one','Comic Sans MS',sans-serif";
 export const head = "'Poppins',sans-serif";
 export const navy = '#0f3d7a';
 

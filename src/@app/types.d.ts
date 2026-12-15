@@ -1,4 +1,4 @@
-import { Locale } from './locale';
+import { TAppLocale } from './locale';
 
 declare global {
   const __ANDROID__: boolean;
@@ -21,6 +21,6 @@ declare global {
 
   interface Window {
     assets: string;
-    language: Locale;
+    language: TAppLocale;
   }
 }

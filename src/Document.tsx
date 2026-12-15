@@ -46,17 +46,6 @@ export default function Document(props: ParentProps) {
           rel='stylesheet'
           href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css'
         />
-        {/* Fredoka One: the homepage's hand-drawn headings (`hand`) */}
-        <link rel='preconnect' href='https://fonts.googleapis.com' />
-        <link
-          rel='preconnect'
-          href='https://fonts.gstatic.com'
-          crossorigin=''
-        />
-        <link
-          rel='stylesheet'
-          href='https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap'
-        />
         <HydrationScript />
       </head>
       <body>{props.children}</body>

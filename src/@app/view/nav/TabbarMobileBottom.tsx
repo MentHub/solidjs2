@@ -1,13 +1,15 @@
 import { AppStore } from '@app/data/store/App.store';
-import { LocationStore } from '@app/data/store/Location.store';
 import { t } from '@config/i18n';
-import { Component, css } from '@config/solidjs';
+import { Component, css, useLocation } from '@config/solidjs';
 import { fontScale } from '@font';
 import { screen } from '@config/style';
 import { Link } from '../theme/Link';
 
 export const TabbarMobileBottom: Component = () => {
-  const { locationStore } = LocationStore;
+  // the router's path, not LocationStore's copy (written by an effect after
+  // each navigation): the tabs and their links update in the same render
+  const location = useLocation();
+  const path = () => location.pathname.split('/').filter(Boolean);
   const { appStore } = AppStore;
 
   return (
@@ -75,27 +77,24 @@ export const TabbarMobileBottom: Component = () => {
 
       <links>
         <Link
-          href='/activities' class={{
-            active:
-              locationStore.path[0] === 'activities' && !locationStore.path[1],
+          href='/activities'
+          class={{
+            active: path()[0] === 'activities' && !path()[1],
           }}
         >
           <i class='fa fa-skiing' />
           Find Activities
         </Link>
         <Link
-          href='/activities/saved' class={{
-            active:
-              locationStore.path[0] === 'activities' &&
-              locationStore.path[1] === 'saved',
+          href='/activities/saved'
+          class={{
+            active: path()[0] === 'activities' && path()[1] === 'saved',
           }}
         >
           <i class='fa fa-bookmark' />
           Saved Activities
         </Link>
-        <Link
-          href='/account' class={{ active: locationStore.path[0] === 'account' }}
-        >
+        <Link href='/account' class={{ active: path()[0] === 'account' }}>
           <i class='fa fa-cog' />
           Settings
         </Link>

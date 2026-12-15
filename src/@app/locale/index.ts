@@ -1,10 +1,10 @@
 export {
+  appLocales,
   DEFAULT_LANGUAGE,
   DEFAULT_TIMEZONE,
-  isLocale,
+  isAppLocale,
   languagePath,
-  locales,
-  type Locale,
+  type TAppLocale,
 } from './locales';
 export {
   getUnicodeSubset,

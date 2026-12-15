@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, languagePath, locales } from '@app/locale';
+import { appLocales, DEFAULT_LANGUAGE, languagePath } from '@app/locale';
 import { language } from '@config/i18n';
 import {
   absoluteUrl,
@@ -34,7 +34,7 @@ export const SeoHead: Component<{
   noindex?: boolean;
 }> = (props) => {
   const href = (ln: TLanguageISO) => absoluteUrl(languagePath(props.path, ln));
-  const languages = () => props.languages ?? locales;
+  const languages = () => props.languages ?? appLocales;
 
   return (
     // one group: the alternates coexist, and the group replaces the root's tags

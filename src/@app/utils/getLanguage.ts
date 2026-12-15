@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, isLocale } from '@app/locale';
+import { DEFAULT_LANGUAGE, isAppLocale } from '@app/locale';
 
 type LanguageWeight = { language: TLanguageISO; weight: number };
 
@@ -11,7 +11,7 @@ export const getLanguage = (
   acceptLanguage: string,
   selectLanguage?: TLanguageISO | null
 ): TLanguageISO => {
-  if (isLocale(selectLanguage)) {
+  if (isAppLocale(selectLanguage)) {
     return selectLanguage;
   }
 
@@ -28,6 +28,6 @@ export const getLanguage = (
     })
     .sort((a, b) => b.weight - a.weight);
 
-  const match = browserLanguages.find((row) => isLocale(row.language));
+  const match = browserLanguages.find((row) => isAppLocale(row.language));
   return match?.language || DEFAULT_LANGUAGE;
 };

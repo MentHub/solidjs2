@@ -190,23 +190,31 @@ const AppLayout: Component<ParentProps> = (props) => {
     });
 
   // realtime socket (browser only, CSR and app builds; the SSR website
-  // calls the API over HTTP): server pushes land in AppStore
+  // calls the API over HTTP): server pushes land in AppStore.
+  // Started once the first session answer is in, so it connects as the
+  // right user; a later login or logout reconnects it (the server sees the
+  // new session). One effect over both values: it acts on settled values,
+  // so the login written by that first answer doesn't restart it at once.
   if (!__SSR__) {
-    onBrowser(() => {
-      socket.onMessage = websocketMessageHandler;
-      socket.start();
-      return () => socket.stop();
-    });
-    // login or logout: reconnect, so the server sees the new session
     let socketLogin: typeof appStore.state.loggedIn | undefined;
     createEffect(
-      () => appStore.state.loggedIn,
-      (loggedIn) => {
-        if (socketLogin !== undefined && socketLogin !== loggedIn)
+      () => ({
+        sessionChecked: authStore.session?.isReady === true,
+        loggedIn: appStore.state.loggedIn,
+      }),
+      ({ sessionChecked, loggedIn }) => {
+        if (!sessionChecked) return;
+        if (!socket._on) {
+          socketLogin = loggedIn;
+          socket.onMessage = websocketMessageHandler;
+          socket.start();
+        } else if (socketLogin !== loggedIn) {
+          socketLogin = loggedIn;
           socket.changeUser();
-        socketLogin = loggedIn;
+        }
       }
     );
+    onBrowser(() => () => socket.stop());
   }
 
   createEffect(

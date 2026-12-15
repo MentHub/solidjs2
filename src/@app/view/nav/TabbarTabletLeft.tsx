@@ -3,13 +3,17 @@ import { AppStore } from '@app/data/store/App.store';
 import { LocationStore } from '@app/data/store/Location.store';
 import { logoutHandler } from '@app/utils/apiHandler/logoutHandler';
 import { t } from '@config/i18n';
-import { Component, createSignal, css } from '@config/solidjs';
+import { Component, createSignal, css, useLocation } from '@config/solidjs';
 import { fontScale } from '@font';
 import { screen } from '@config/style';
 import { Link } from '../theme/Link';
 
 export const TabbarTabletLeft: Component = () => {
-  const { locationStore, navigate } = LocationStore;
+  const { navigate } = LocationStore;
+  // the router's path, not LocationStore's copy (written by an effect after
+  // each navigation): the tabs and their links update in the same render
+  const location = useLocation();
+  const path = () => location.pathname.split('/').filter(Boolean);
   const { appStore } = AppStore;
   const [dropdownOpen, setDropdownOpen] = createSignal(false);
 
@@ -128,9 +132,7 @@ export const TabbarTabletLeft: Component = () => {
       )}
 
       <links>
-        <Link
-          href='/activities' class={{ active: locationStore.path[0] === 'activities' }}
-        >
+        <Link href='/activities' class={{ active: path()[0] === 'activities' }}>
           <i class='fa fa-calendar-alt' />
           Activities
         </Link>

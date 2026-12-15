@@ -91,6 +91,9 @@ export const socket = {
     this._stopResendLoop();
 
     for (const c of this._connections) {
+      // still connecting: closing it now makes the browser log "closed before
+      // the connection is established"; its onopen closes it (stale session)
+      if (c.ws.readyState === WebSocket.CONNECTING) continue;
       try {
         c.ws.close();
       } catch {}

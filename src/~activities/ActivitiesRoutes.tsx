@@ -10,6 +10,7 @@ import {
   defineRoutes,
   lazy,
   Show,
+  untrack,
 } from '@config/solidjs';
 import { getSavedActivities } from '~activities/data/api/get';
 import { ActivityStore } from '~activities/data/store/Activity.store';
@@ -18,13 +19,12 @@ const ActivitiesLayout: Component = (props) => {
   const { appStore } = AppStore;
   const { activityStore, setActivityStore } = ActivityStore;
 
-  // saved activities mark the save buttons: loaded once logged in (browser)
+  // saved activities mark the save buttons: loaded once logged in (browser).
+  // Tracks the login only: the request's own `isReady` write would re-run it
   createEffect(
-    () =>
-      appStore.state.loggedIn === true &&
-      activityStore.saved.isReady === undefined,
-    (load) => {
-      if (load)
+    () => appStore.state.loggedIn === true,
+    (loggedIn) => {
+      if (loggedIn && untrack(() => activityStore.saved.isReady === undefined))
         handleApi({
           route: getSavedActivities(),
           setResponse: (responseBody) => {

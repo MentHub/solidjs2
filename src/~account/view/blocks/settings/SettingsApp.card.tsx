@@ -1,4 +1,4 @@
-import { Locale } from '@app/locale';
+import { TAppLocale } from '@app/locale';
 import { t } from '@config/i18n';
 import { languageName } from '@config/intl';
 import { Component } from '@config/solidjs';
@@ -7,7 +7,7 @@ import { BoxHeading } from '~account/view/ui/Box/BoxHeading';
 import { BoxItems } from '~account/view/ui/Box/BoxItems';
 
 export const SettingsAppCard: Component<{
-  language: Locale;
+  language: TAppLocale;
   onLanguageChange: () => void;
 }> = (props) => {
   return (

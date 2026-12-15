@@ -1,5 +1,5 @@
 import { t } from '@config/i18n';
-import { Component, css } from '@config/solidjs';
+import { Component, css, reconcile } from '@config/solidjs';
 import { screen } from '@config/style';
 import {
   TActivityTypeCategory,
@@ -56,6 +56,22 @@ export const ActivityFilterPanel: Component = () => {
       value,
       label: classificationLabels[value](),
     }));
+
+  // a multi-select emits a new array: merge it into the stored list in place,
+  // so only the items that changed notify (IMMUTABLE_UPDATE_IN_STORE)
+  const setListFilter = (
+    key: 'category_ids' | 'activity_type',
+    value: string[]
+  ) =>
+    setActivityStore((s) => {
+      const filters = s.form.search.request?.body.filters as
+        | Record<typeof key, string[] | undefined>
+        | undefined;
+      if (!filters) return;
+      if (!value.length) filters[key] = undefined;
+      else if (filters[key]) reconcile(value)(filters[key]);
+      else filters[key] = value;
+    });
 
   const clearSearchFilters = () => {
     const body = activityStore.form.search.request?.body;
@@ -251,34 +267,14 @@ export const ActivityFilterPanel: Component = () => {
           label={t('activities.filters.category')}
           options={categoryOptions()}
           value={activityStore.form.search.request?.body.filters.category_ids}
-          onChange={(value) =>
-            setActivityStore(
-              'form',
-              'search',
-              'request',
-              'body',
-              'filters',
-              'category_ids',
-              value.length ? value : undefined
-            )
-          }
+          onChange={(value) => setListFilter('category_ids', value)}
         />
 
         <MultiSelectFilter
           label={t('activities.filters.classification')}
           options={classificationOptions()}
           value={activityStore.form.search.request?.body.filters.activity_type}
-          onChange={(value) =>
-            setActivityStore(
-              'form',
-              'search',
-              'request',
-              'body',
-              'filters',
-              'activity_type',
-              value.length ? value : undefined
-            )
-          }
+          onChange={(value) => setListFilter('activity_type', value)}
         />
 
         <ResultCount count={results()} align='left' />
