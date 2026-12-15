@@ -76,7 +76,7 @@ console.log(
 );
 try {
   runGitCommand(
-    `git clone --branch ${branchPrefix}${branchName} ${REPO_URL} ${TARGET_DIR}`
+    `git clone -c core.autocrlf=false --branch ${branchPrefix}${branchName} ${REPO_URL} ${TARGET_DIR}`
   );
   // Remove .git directory to make @schema a regular directory
   ensureNotGitRepo(TARGET_DIR);

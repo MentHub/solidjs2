@@ -23,7 +23,11 @@
       "@schema/*": ["./@schema/*"],
       "@app/*": ["./src/@app/*"],
       "@config/*": ["./src/@config/*"],
-      "~sample/*": ["./src/~sample/*"],
+      "@font": ["./src/@font/index.ts"],
+      "@font/*": ["./src/@font/*"],
+      "~app/*": ["./src/~app/*"],
+      "~account/*": ["./src/~account/*"],
+      "~activities/*": ["./src/~activities/*"],
       "~nearme/*": ["./src/~nearme/*"]
     }
   }

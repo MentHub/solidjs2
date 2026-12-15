@@ -1,3 +1,5 @@
+/// <reference types="bun-types" />
+
 import { ZipArchive } from 'archiver';
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
@@ -259,7 +261,7 @@ async function buildAndroidRelease(version: VersionInfo): Promise<void> {
     '--mode',
     'prod',
     '--config',
-    'vite.config.android.ts',
+    '.config/vite.config.android.ts',
   ]);
 
   await access(BUILD_DIR);
@@ -361,7 +363,9 @@ async function buildZips(version: VersionInfo): Promise<void> {
 
   for (const platform of platforms) {
     const config =
-      platform === 'android' ? 'vite.config.android.ts' : 'vite.config.ios.ts';
+      platform === 'android'
+        ? '.config/vite.config.android.ts'
+        : '.config/vite.config.ios.ts';
 
     const zipName = `${platform}-${fullVersion}.zip`;
     const zipPath = path.join(ZIP_DIR, zipName);

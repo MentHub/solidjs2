@@ -14,3 +14,10 @@ app.config.timestamp_*.js
 # System Files
 .DS_Store
 Thumbs.db
+
+# Capacitor
+build-app
+build-apk
+android/keystore.properties
+android/app/*.jks
+.keys

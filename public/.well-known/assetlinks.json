@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.menthub.octopus",
+      "sha256_cert_fingerprints": [
+        "C2:20:A8:90:02:72:AF:50:47:56:43:8B:B1:89:1F:20:68:A8:7B:42:24:10:AF:76:35:59:7F:60:09:4F:A2:82",
+        "C8:B8:5F:7F:58:AD:65:90:98:EC:B4:08:F1:2A:86:B4:11:64:FB:75:61:DA:9E:E7:16:F8:51:50:B7:D1:FB:30"
+      ]
+    }
+  }
+]

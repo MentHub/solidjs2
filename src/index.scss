@@ -1,0 +1,123 @@
+* {
+  box-sizing: border-box;
+}
+
+[data-scrollbar] {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+html {
+  font-size: 16px;
+  line-height: 1.6;
+  font-family: -apple-system-body, system-ui, BlinkMacSystemFont, Segoe UI,
+    Roboto, Helvetica Neue, Fira Sans, Ubuntu, Oxygen, Oxygen Sans, Cantarell,
+    Droid Sans, Lucida Grande, Helvetica, Arial, sans-serif, Apple Color Emoji,
+    Segoe UI Emoji, Segoe UI Emoji, Segoe UI Symbol, Hiragino Kaku Gothic Pro,
+    Meiryo, Hiragino Sans GB W3, Noto Naskh Arabic, Droid Arabic Naskh,
+    Geeza Pro, Simplified Arabic, Noto Sans Thai, Thonburi, Dokchampa,
+    Droid Sans Thai, Droid Sans Fallback, '.SFNSDisplay-Regular', Heiti SC,
+    Microsoft Yahei;
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: #333;
+  background: #e9e5df;
+  position: relative;
+  overscroll-behavior-y: none;
+}
+a {
+  background-color: transparent;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+a:active,
+a:hover {
+  outline: 0;
+}
+e,
+label,
+.click {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img {
+  border: 0;
+}
+button,
+input,
+optgroup,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+textarea {
+  overflow: auto;
+}
+small {
+  font-size: 80%;
+}
+.bold-row {
+  display: block;
+  font-weight: bold;
+}
+.float-right {
+  float: right;
+}
+
+.swal2-container {
+  z-index: 10000 !important;
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatBlob {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(8px, -14px);
+  }
+  50% {
+    transform: translate(-6px, -24px);
+  }
+  75% {
+    transform: translate(10px, -10px);
+  }
+}

@@ -33,14 +33,16 @@ src/
   @app/               project-wide shared code (global stores, utils, shared UI)
   ~app/               domain: app / marketing pages (home, signup, legal)
   ~account/           domain: account pages (settings)
-  ~activity/          domain: activity pages (search, detail, saved)
-  App.tsx             root router, lazy-loads each domain's *Routes.tsx
-  index.tsx           entry point
+  ~activities/        domain: activity pages (search, detail, saved)
+  App.tsx             root router; imports each domain's *Routes.tsx (pages inside stay lazy)
+  Document.tsx        the HTML document shell (SSR)
+  client-setup.ts     browser-only, awaited before the app renders or hydrates
+                      (Capacitor: loads saved preferences); keep it small
   index.scss          the only global stylesheet
 ```
 
 Path aliases (`tsconfig.json`): `@schema/*`, `@config/*`, `@app/*`, `~app/*`,
-`~account/*`, `~activity/*`. Always import across folders through an alias;
+`~account/*`, `~activities/*`. Always import across folders through an alias;
 `./` is fine for siblings in the same folder, `../` is not.
 
 ### 1.2 `@schema/` — generated, never edit
@@ -56,13 +58,11 @@ Code that could move to another project unchanged.
 
 | Folder | Purpose |
 | --- | --- |
-| `@config/solidjs` | Re-exports of `solid-js`, `solid-js/web`, `@solidjs/router`, `css`; `RouteWithLogin`, `useNavigateWithQuery`, `setSignalPath` |
-| `@config/solidStore` | `createStore`, `produce`, `unwrap`, `setStorePath`, `validateRequestOrSetStoreError`, `uuid` |
-| `@config/axios` | `publicApi`, `authdApi`, `handleApi`, `routeDef` |
+| `@config/solidjs` | Re-exports of `solid-js`, `@solidjs/web`, `@solidjs/router`, `@solidjs/meta`, `css`; `onBrowser`, `useHydrated`, `ClientOnly`, `CsrRouteGate`, `defineRoutes` (adds `ssr: false`), `Redirect`, `absoluteUrl`, `injectStyle`, `useNavigateWithQuery`, `setSignalPath`; stores: `createStore` (setter takes Solid 2 drafts or Solid 1 paths; a no-op on the server), `reconcile`, `snapshot`, `mergeSlot`, `setStorePath`, `validateRequestOrSetStoreError`, `uuid` |
+| `@config/axios` | `publicApi`, `authdApi`, `handleApi`, `routeDef`, `createHandleApiResource` |
 | `@config/i18n` | `t()` |
 | `@config/intl` | Date/time formatting (cached presets), timezone names, country/language display names, country/language data. Locale comes from `initIntl()` (wired in `AppStore`); import only from `@config/intl` |
-| `@config/style` | `screen` breakpoints, `fontScale` |
-| `@config/typography` | font registry, `useFont`, `loadFont` |
+| `@config/style` | `screen` breakpoints |
 
 ### 1.4 `@app/` — project-wide shared code
 
@@ -77,7 +77,7 @@ Code that could move to another project unchanged.
 | `@app/view/nav` | Topbar, side panel, tabbars |
 | `@app/view/blocks` | App shell containers (`ContainerApp`, `ContainerWidth`) |
 | `@app/view/errorScreens` | Full-screen error states |
-| `@app/locale`, `@app/font` | Locale list, font definitions |
+| `@app/locale` | Locale list (`locales`, `isLocale`, `DEFAULT_LANGUAGE`, `languagePath`, `DEFAULT_TIMEZONE`), unicode subsets |
 | `@app/types.d.ts` | Global types (`TStoreResponse`) |
 
 Anything used by two or more domains belongs here.
@@ -85,8 +85,8 @@ Anything used by two or more domains belongs here.
 ### 1.5 Domain folder layout (`~<domain>/`)
 
 ```
-~activity/
-  ActivitiesRoutes.tsx      domain router (export default, lazy-loaded)
+~activities/
+  ActivitiesRoutes.tsx      domain router (export default; its pages are lazy)
   data/
     api/
       get.ts                API functions grouped by HTTP verb
@@ -109,7 +109,7 @@ Anything used by two or more domains belongs here.
 
 | Used by | Location | Example |
 | --- | --- | --- |
-| One page (or one feature) | `~<domain>/view/blocks/` — group in `blocks/<page>/` once a page has several | `~activity/view/blocks/activitydetail/ActivityDetailDates.tsx` |
+| One page (or one feature) | `~<domain>/view/blocks/` — group in `blocks/<page>/` once a page has several | `~activities/view/blocks/activitydetail/ActivityDetailDates.tsx` |
 | General elements of the domain, not tied to one page | `~<domain>/view/ui/` | `~account/view/ui/Box/BoxCard.tsx` |
 | More than one domain | `@app/view/*` (see 1.4) | `@app/view/theme/Card.tsx` |
 
@@ -143,18 +143,20 @@ domain needs it.
    missing (`createUniqueId`, `children`), add it to
    `src/@config/solidjs/index.ts` and import from there.
 5. Named exports everywhere. `export default` only for `App.tsx` and
-   lazy-loaded `*Routes.tsx`.
+   `*Routes.tsx`.
 
 Current violations to fix when touched:
 
 - `src/@app/view/theme/LoginSignupButton.tsx:5` imports `Button` from
-  `~activity` → move `Button` to `@app/view/theme`.
+  `~activities` → move `Button` to `@app/view/theme`.
 - `src/@app/view/nav/Topbar.tsx:5` imports a logo from `~app/view/media` →
   move it to `@app/view/assets`.
-- Direct `solid-js` imports: `@app/view/theme/ErrorScreenBlock.tsx`,
-  `@app/view/vsort/VSort.tsx`, `~app/view/ui/BrushStroke.tsx`,
-  `~app/view/ui/CategoryLabelBg.tsx`, `~app/view/ui/CategoryRing.tsx`.
-- Default exports in `~activity/view/formFields/*` and
+- `src/~nearme/pages/NearmeArticleActivities.controller.tsx` imports
+  `ProgramList` from `~activities` → move the program list (`ProgramList`,
+  `ProgramCard`, `ProgramSessionRow`, `SaveActivityButton`) to `@app`.
+- `src/~nearme/NearmeRoutes.tsx` imports `SiteFrame` from `~app` → move
+  `SiteFrame` (and what it renders) to `@app/view/blocks`.
+- Default exports in `~activities/view/formFields/*` and
   `ActivityDetailTable.tsx` (they also have named exports; drop the default).
 
 ---
@@ -192,8 +194,12 @@ export const getRealtime = () =>
   `saveActivity`, `unSaveActivity`).
 - Take the schema's `['req']` type as the only argument.
 - Type the route with `routeDef<TSchemaType>`, not with generics on the axios call.
+- A route with `ws` must also have `api`. The websocket runs only in CSR and
+  app builds (see [3.5](#35-what-runs-where-server-vs-browser)); the SSR
+  website sends every call over HTTP, and a `ws`-only route fails there with
+  "Connection error".
 
-Reference: `src/~activity/data/api/get.ts`, `src/~app/data/api/get.ts`.
+Reference: `src/~activities/data/api/get.ts`, `src/~app/data/api/get.ts`.
 
 ### 3.2 Stores — `data/store/<Name>.store.ts`
 
@@ -207,8 +213,24 @@ type ActivityStore = {
 };
 
 export const ActivityStore = createRoot(() => {
-  const [store, setStore] = createStore<ActivityStore>({ /* … */ });
-  createEffect(() => storeActivityState(store.state));
+  const [store, setStore] = createStore<ActivityStore>({
+    state: initialActivityState, // what the server renders
+    /* … */
+  });
+  // persisted state: loaded once live, then saved on every change
+  onBrowser(() => {
+    const persisted = readActivityState();
+    // merge in place (reconcile): only what differs re-renders
+    setStore((s) => {
+      reconcile(persisted)(s.state);
+    });
+    createRoot(() =>
+      createEffect(
+        () => JSON.stringify(store.state),
+        (json) => storeActivityState(JSON.parse(json))
+      )
+    );
+  });
   return { activityStore: store, setActivityStore: setStore };
 });
 ```
@@ -219,9 +241,19 @@ export const ActivityStore = createRoot(() => {
 - Return `{ <name>Store, set<Name>Store }`; consumers destructure the store
   module, never the store itself.
 - Persisted state: zod schema + `validateJsonSchema` + `preferences`
-  (`ActivitiesState.ts`).
+  (`ActivitiesState.ts`). Start from the defaults and load the saved state in
+  `onBrowser`: the server renders the defaults, and hydration must too.
+- One store module serves every server request, so the setter does nothing
+  on the server (see [3.5](#35-what-runs-where-server-vs-browser)).
+- `setStore('a', 'b', value)` (Solid 1 path, objects merge) and
+  `setStore((s) => { s.a.b = value; })` (Solid 2 draft) both work.
+- Update in place, don't replace containers: `s.list.push(x)`,
+  `s.list.splice(i, 1)`, `s.user.name = n`; whole objects arriving from
+  outside (persisted state, a refetch) merge with `reconcile(data)(s.target)`.
+  A fresh object/array re-renders every reader under it (dev warning
+  `IMMUTABLE_UPDATE_IN_STORE`).
 
-Reference: `src/~activity/data/store/Activity.store.ts`.
+Reference: `src/~activities/data/store/Activity.store.ts`.
 
 ### 3.3 Fetching — `handleApi`
 
@@ -235,12 +267,44 @@ handleApi({
 ```
 
 - Call only from pages, modals and `*Routes.tsx`.
+- A call with `setResponse` is a browser call: skipped on the server, and
+  held until the page is live during hydration. Data the server must render
+  (SEO pages, titles) goes through `createHandleApiResource` instead:
+
+  ```ts
+  const activity = createHandleApiResource(() => params.id, {
+    route: (activityId) => getActivity({ params: { activityId } }),
+    readCache: (activityId) => activityStore.activity[activityId],
+    setResponse: (activityId, r) => setActivityStore('activity', activityId, r),
+    ssr: true, // the <head> depends on it
+  });
+  ```
+
+- `createHandleApiResource(read, { … })` follows `createEffect(read, apply)`:
+  `read` tracks what the data depends on and returns it (a value, or a
+  JSON-serializable object such as `{ id, lang }`); `route`, `readCache` and
+  `setResponse` receive that value. `ssr: true`: the server loads the data
+  and waits for it before sending the page (title, meta, 404/301 status).
+  `ssr: false` (default): loaded only in the browser once the page is live;
+  the server renders the not-ready state (`isReady: false`).
+
+- `createHandleApiResource` returns an accessor to a derived store (a
+  projection): the page renders from it only, and every answer is reconciled
+  into it, so a refresh keeps unchanged records (no list rebuilds). The store
+  slot is a cache: `readCache` reads it once per key, each answer is copied
+  into it (other views may read it), and a later visit shows the cached answer
+  at once and refreshes it in the background. To remount a page per record,
+  wrap its body in `<Show when={params.id} keyed>`.
 - `route` is required: pass the `routeDef` returned by the API function.
   A `ws` route without `_id` is one-way: it is sent fire-and-forget and
   `setResponse` is never called.
 - `handleApi` shows error/success alerts itself; pass `hideErrorAlert: true`
   for silent background calls.
 - Render the slot with `<Loading parameter={store.slot} isEmpty={…} emptyLabel={t('…')} />`.
+- A page that reads `createHandleApiResource` data wraps its body in its own
+  boundary, keyed by what it shows: `<Loading on={params.id} fallback={<Skeleton />}>`
+  (Solid's `Loading`). Without it, a navigation keeps the previous page on
+  screen until the data lands.
 - Side effects on success go inside `setResponse` behind `if (responseBody.data)`.
 
 ### 3.4 Forms
@@ -266,14 +330,69 @@ const searchForm = {
   },
 };
 
-if (!activityStore.form.search.request) searchForm.reset();
+// browser only: the server renders the empty form
+onBrowser(() => {
+  if (!activityStore.form.search.request) searchForm.reset();
+});
 ```
 
 - Inputs write straight into `store.form.<x>.request…`.
 - Validation uses `@schema` zod schemas; field errors land in
   `store.form.<x>.error.request[path]`.
 
-Reference: `src/~activity/pages/Activities.page.tsx`.
+Reference: `src/~activities/pages/Activities.page.tsx`.
+
+### 3.5 What runs where: server vs browser
+
+| Code | Server | Browser |
+| --- | --- | --- |
+| Component bodies, JSX, memos | ✅ | ✅ (must render the same during hydration) |
+| `if (isServer) …` | ✅ | ❌ |
+| `onBrowser(() => …)` | ❌ | ✅ once live: after hydration, or after mount on a client navigation |
+| `createEffect(read, apply)`: the `apply` half | ❌ | ✅ |
+| Event handlers | ❌ | ✅ |
+
+- Anything per-visitor or per-device (persisted state, login, `window`,
+  `localStorage`, timers, listeners, form defaults) goes in `onBrowser`. A
+  cleanup is returned from it:
+
+  ```ts
+  onBrowser(() => {
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  });
+  ```
+
+- Never write a store in a component body: it is skipped on the server and
+  breaks hydration in the browser. Write in `onBrowser`, an effect's `apply`
+  or an event handler.
+- UI that only the browser can decide (the language picker, a logged-in
+  menu) renders behind `useHydrated()`, so the server HTML stays neutral.
+- Server-only per-request values: `getRequestEvent()`, `language()` and
+  `intlLocale()` / `intlTimeZone()` (they read the request on the server).
+
+**Build flags** (`define` in `.config/vite.config.ts`, declared in
+`src/@app/types.d.ts`) are compile-time constants: they say which build this
+is, not which side runs the code. The unused branch is compiled out.
+
+| Flag | True in |
+| --- | --- |
+| `__SSR__` | the SSR build (`start:ssr`, `vite.config.ssr.ts`), on the server **and** in its browser bundle; it also serves `/.web-app-manifest.json` and `/.web-app-origin-association` |
+| `__CAPACITOR__`, `__ANDROID__`, `__IOS__` | the Capacitor app builds (always CSR) |
+| `__PROD__` / `__TEST__` | `--mode prod` / every other mode |
+
+- Server or browser: `isServer` / `onBrowser`. Which build: the flags.
+  `if (__SSR__)` is also true in the browser of an SSR page.
+- Capacitor plugins (`@capacitor/*`, `@capgo/*`) are app-only: import them
+  dynamically inside `if (__CAPACITOR__) { … }`, never at the top of a file.
+  Web builds (CSR, SSR) mark them external and fail with "imported in a web
+  build" when one survives. A new Capacitor package goes into
+  `CAPACITOR_PACKAGES` in `.config/vite.config.ts`; web builds fail until it
+  is listed. Dev (`bun start`) doesn't check, so run
+  `bun run build` after touching one.
+- The SSR website opens no websocket: `App.tsx` starts `socket` only when
+  `!__SSR__` (CSR and the apps). Code that needs the socket checks
+  `socket._on`, as `handleApi` does.
 
 ---
 
@@ -310,10 +429,10 @@ export const ActivityFilterPanel: Component<{
 
 Current violations to fix when touched:
 
-- `~activity/view/blocks/activities/ActivityFilterPanel.tsx` — reads/writes `ActivityStore`
-- `~activity/view/formFields/PostalCodeField.tsx`, `PostalCodeDrawer.tsx` — store + `handleApi` → move to `~activity/modal/`
-- `~activity/view/ui/SaveActivityButton.tsx` — store + `handleApi`
-- `~activity/view/ui/Activities.topbar.tsx`
+- `~activities/view/blocks/activities/ActivityFilterPanel.tsx` — reads/writes `ActivityStore`
+- `~activities/view/formFields/PostalCodeField.tsx`, `PostalCodeDrawer.tsx` — store + `handleApi` → move to `~activities/modal/`
+- `~activities/view/ui/SaveActivityButton.tsx` — store + `handleApi`
+- `~activities/view/ui/Activities.topbar.tsx`
 - `~app/view/blocks/signup/Signup.form.tsx`
 - `~app/view/blocks/homepage/category/HomepageCategories.tsx`
 - `~app/view/blocks/homepage/heroBanner/HeroContent.tsx`
@@ -321,10 +440,21 @@ Current violations to fix when touched:
 
 ### 4.2 SolidJS rules (enforced by `eslint-plugin-solid`)
 
-- Never destructure `props`; use `props.x` or `splitProps`.
+- Never destructure `props`; use `props.x` or `omit(props, 'a', 'b')`.
 - Components run once: conditionals live in JSX (`<Show>`, `<Switch>`/`<Match>`),
   never an early `return`.
-- Lists use `<For>`; derived values are functions or `createMemo`.
+- Lists use `<For>`; derived values are functions or `createMemo`. Key lists
+  whose items are refetched: `<For each={…} keyed={(item) => item.id}>`.
+- `createEffect(read, apply)` takes two functions: `read` tracks and returns a
+  value, `apply` does the side effect with it (browser only). `apply` reads
+  nothing reactive: return what it needs from `read`.
+- Props and signals are read in JSX, memos or `read` functions, never copied
+  into a `const` in the body (`const tz = props.x.tz` freezes it). Same for
+  `<For>` row callbacks: they run once per row, so derive inside with
+  `createMemo` or read in the row's JSX.
+- Solid 2 attributes: `class` takes a string, object or array (there is no
+  `classList`); ARIA states are strings (`aria-expanded={open() ? 'true' : 'false'}`);
+  attribute names are lowercase (`maxlength`, `tabindex`).
 - Type components as `Component<{…}>` from `@config/solidjs` (it is
   `ParentComponent`, so `children` is included).
 
@@ -377,8 +507,8 @@ Reasons:
 - The `class` attribute binding is the only place Solid re-evaluates the object.
 
 Current violations to fix when touched:
-`src/~activity/view/ui/Button.tsx:17-24,113-115`,
-`src/~activity/view/blocks/activitydetail/ActivityDetailHeader.tsx` (`layout`),
+`src/~activities/view/ui/Button.tsx:17-24,113-115`,
+`src/~activities/view/blocks/activitydetail/ActivityDetailHeader.tsx` (`layout`),
 `ActivityDetailActions.tsx` (`actionIcon`), `ActivityDetailBookNow.tsx` (`mobileOnlyClass`).
 
 ---
@@ -497,7 +627,7 @@ Reference implementations: `src/@app/view/blocks/ContainerApp.tsx:22-53`,
 | `a: {}`, `i: {}` | descendant HTML tag |
 | `'& > programtitle': {}` | direct child only |
 | `'&:hover'`, `'&:focus-visible'` | pseudo-class on the element |
-| `'&.active'`, `'&.compact'` | element with a class (use with `classList`) |
+| `'&.active'`, `'&.compact'` | element with a class (`class={[css({…}), { active: … }]}`) |
 | `'&[aria-expanded="true"]'` | element with an attribute state |
 | `[screen.mobile]: {}` | media query; may contain further nested selectors |
 
@@ -520,11 +650,22 @@ names: `<programcard>`, `<programheader>`, `<sessionrow>`, `<user>`, `<item>`.
 Rules:
 
 - Lowercase, semantic, region-based. No hyphens (matches existing code).
-- Don't reuse real HTML element names (`title`, `header`, `label`, `section`)
-  as custom tags; a nested `label: {}` also matches every real `<label>` inside.
+- Never name a custom tag after a real HTML or SVG element. The browser and
+  the compilers treat it as that element:
+  - `<title>` in the body is a real title element: hidden by default, and
+    search engines may read it (the server HTML sends it as is).
+  - `<text>`, `<line>`, `<image>`, `<filter>` are SVG elements: a `<text>`
+    at the root of a JSX template compiles to SVG and renders nothing.
+  - `<label>` gets the global `label` rule (pointer cursor) and form
+    semantics, and a nested `label: {}` also matches every real `<label>`
+    inside.
+  - Prefix the region instead: `featuretitle`, `ctatext`, `sectionbadge`,
+    `skeletonline`.
+- Real elements used for what they are stay: `section`, `article`, `nav`,
+  `footer`, `main`, `small`, form `<label>`s, SVG elements inside `<svg>`.
 - **Every custom tag you render must be styled** in a `css()` block (or in
   `index.scss` if it is global). Custom tags are inline by default, so set
-  `display`. `programspage` in `src/~activity/pages/Activities.page.tsx:78` is
+  `display`. `programspage` in `src/~activities/pages/Activities.page.tsx:78` is
   currently an unstyled tag — either style it or remove it.
 - Tags are layout/grouping hooks only. Interactive elements must be real
   `<button>`, `<a>`, `<input>`.
@@ -553,7 +694,7 @@ re-hashes the whole style object on every change. Choose the cheapest tool:
 | --- | --- |
 | One color / size / offset that depends on state | `style={{ color: isSaved() ? '#1e3a5f' : '#57565C' }}` |
 | Several values or theming | CSS variable on the element, consumed in `css` |
-| Boolean modifier | `classList={{ active: … }}` + `'&.active': {}` |
+| Boolean modifier | `class={[css({…}), { active: … }]}` + `'&.active': {}` |
 | Accessibility state | `aria-expanded={…}` + `'&[aria-expanded="true"]': {}` |
 | Static value | plain property in `css` |
 
@@ -570,8 +711,8 @@ re-hashes the whole style object on every change. Choose the cheapest tool:
   style={{ '--accent': accentColor() }}
 />
 
-// ✅ boolean state via classList
-<programcard class={css({ '&.compact': { padding: '8px' } })} classList={{ compact: isCompact() }} />
+// ✅ boolean state via a class object
+<programcard class={[css({ '&.compact': { padding: '8px' } }), { compact: isCompact() }]} />
 ```
 
 Never use `style` for values that don't change — put them in `css`.
@@ -580,9 +721,9 @@ Never use `style` for values that don't change — put them in `css`.
 objects use **camelCase** properties (`fontSize`, `marginTop`).
 
 Current violations to fix when touched:
-`src/~activity/view/ui/SaveActivityButton.tsx:82-91`,
+`src/~activities/view/ui/SaveActivityButton.tsx:82-91`,
 `src/@app/view/nav/Sidepanel.tsx:87-98`, static `style={{}}` throughout
-`src/~activity/view/blocks/activitydetail/*` and `src/~app/pages/Signup.controller.tsx`.
+`src/~activities/view/blocks/activitydetail/*` and `src/~app/pages/Signup.controller.tsx`.
 
 ---
 
@@ -611,8 +752,8 @@ class='fa fa-map-marker-alt'
 // parent: { i: { display: 'none', [screen.desktop]: { display: 'inline-block' } } }
 ```
 
-Current violations: `src/~activity/view/blocks/activities/ProgramCard.tsx:159-168,220-224`,
-`src/~activity/view/ui/Activities.topbar.tsx:25-34`.
+Current violations: `src/~activities/view/blocks/activities/ProgramCard.tsx:159-168,220-224`,
+`src/~activities/view/ui/Activities.topbar.tsx:25-34`.
 
 ---
 
@@ -622,7 +763,7 @@ Current violations: `src/~activity/view/blocks/activities/ProgramCard.tsx:159-16
   `desktop`). Never write a raw `@media` in a component.
 - Enhance upward with `minTablet`; use `mobile` only for genuine mobile-only
   overrides.
-- Use `fontScale` from `@config/style` for font sizes when a scale step fits
+- Use `fontScale` for font sizes when a scale step fits
   (`fontScale[300]` = 14px). Don't invent one-off rem values next to existing
   scale usage.
 
@@ -679,19 +820,39 @@ component's `css()` block.
 ### 6.1 Routing
 
 - `App.tsx` mounts each domain at a prefix (`/app/*`, `/activities/*`,
-  `/account/*`) via `lazy(() => import('~<domain>/<Domain>Routes'))`.
+  `/account/*`) by importing `~<domain>/<Domain>Routes` **statically**; every
+  page inside a `*Routes.tsx` is `lazy()`. Don't make the route tables lazy:
+  a lazy table loads only at `hydrate()`, the page hydrates before the router
+  can match it, and the page re-renders and refetches its data.
 - A new domain needs: an alias in `tsconfig.json` (and `vite.config*.ts` if
-  aliases are listed there), a `<Domain>Routes.tsx` default export, a lazy
-  import + `<Route>` in `App.tsx`, and an entry in `preloadAllRoutes`.
-- Login-only routes use `RouteWithLogin` from `@config/solidjs/RouteWithLogin`.
-- Each `*Routes.tsx` ends with `<Route path='/*' component={NotFoundErrorScreen} />`.
+  aliases are listed there), a `<Domain>Routes.tsx` default export, an import
+  + route in `App.tsx`, and its table added to `preloadAllRoutes`.
+- A `*Routes.tsx` exports `defineRoutes([...])`: one root route `'/'` whose
+  `component` is the domain layout (`SiteFrame`, `ContainerApp`…, rendering
+  `props.children`) and whose `children` are the pages.
+- Pure CSR routes: `ssr: false` on the route (`defineRoutes` from
+  `@config/solidjs`; it covers every route under it). The server sends the
+  bare document only (no app, layout or page; cacheable
+  `Cache-Control: public, …`, the same for every such URL), and the browser
+  renders the whole app (`CsrRouteGate` in `App.tsx`). Unknown paths under
+  such a route answer 200: their 404 screen renders in the browser. Use it
+  for per-visitor pages with nothing to index (search) and every login-only
+  page. Inside an SSR page: `<ClientOnly fallback={…}>`.
+- Login-only routes: `{ path: …, ssr: false, component: withLogin(Page) }`
+  (`@app/view/auth/RouteWithLogin`), or `withLogin(Layout)` on an
+  `ssr: false` domain root. The browser shows the page when logged in,
+  otherwise `AuthRequiredErrorScreen` (`noindex`).
+- Each `*Routes.tsx` ends with `{ path: '/*', component: NotFoundErrorScreen }`.
+- Status codes: render `NotFoundErrorScreen` (404) or `<Redirect status={301} href=… />`
+  where the decision is made; data they depend on is read with
+  `createHandleApiResource(…, { ssr: true })`.
 - Navigate with `LocationStore.navigate`, or `useNavigateWithQuery` to keep query params.
 
 ### 6.2 Naming
 
 | Kind | Pattern | Example |
 | --- | --- | --- |
-| Domain folder | `~<name>` | `~activity` |
+| Domain folder | `~<name>` | `~activities` |
 | Domain router | `<Domain>Routes.tsx` | `ActivitiesRoutes.tsx` |
 | Page | `<Name>.page.tsx` → `<Name>Page` | `ActivityDetail.page.tsx` |
 | Controller | `<Name>.controller.tsx` | `Signup.controller.tsx` |
@@ -706,7 +867,16 @@ component's `css()` block.
 
 ### 6.3 i18n
 
-- All visible text goes through `t('key')` from `@config/i18n`.
+- All visible text goes through `t('key')` from `@config/i18n`. `t()` is
+  synchronous: the server reads a namespace file the first time a render
+  needs it (that render waits) and keeps it for every later request, and
+  sends the namespaces a page renders inside the page (hydration data); the
+  browser fetches any other namespace when first used, showing `&nbsp;`
+  until it lands. In CSR nothing is fetched until the language is known.
+  A new namespace file needs no code change.
+- SSR language comes from `?l=` only (default `en`), never from headers: a
+  CDN may serve the HTML to anyone. Once live, the browser shows `?l=` if
+  present, else the visitor's saved choice, else the browser's language.
 - Keys are namespaced by domain: `activities.detail.save`, `account.settings.account`.
 - Add keys to `public/locales/en`, then run `bun run synci18n`.
 - No hard-coded fallbacks in JSX (`'Book Now'` in `ActivityDetailHeader.tsx`);
@@ -716,11 +886,15 @@ component's `css()` block.
 
 | Command | Purpose |
 | --- | --- |
-| `bun start` | Dev server (http://localhost:3020) |
+| `bun start` / `bun run start:ssr` | Dev server, CSR / SSR (http://localhost:3050, the origin the API allows) |
 | `bun run tsc` | Type check |
 | `bun run lint` | ESLint |
+| `bun run build` / `bun run build:ssr` | Web build, CSR into `build/` / SSR into `build/client` + `build/server` (both clear `build/` first); fails if a Capacitor plugin is imported outside `if (__CAPACITOR__)` |
+| `bun run serve` / `bun run serve:ssr` | Preview the matching build (http://localhost:4173) |
 | `bun run getschema --<branch>` | Pull `@schema` from a backend branch |
 | `bun run synci18n` | Sync locale files |
+| `bun run sync:android:test` / `:prod`, `sync:ios:*` | Capacitor app build (CSR, into `build-app/`) + `cap sync` |
+| `bun run buildapp` | Android/iOS release build (`.scripts/script.build-app.ts`) |
 
 ---
 
@@ -745,8 +919,9 @@ Styling
 - [ ] Small component: one `css()` on the root; large component: one per region
 - [ ] Children nested as selectors, never one `css()` per element
 - [ ] Every rendered custom tag is styled
+- [ ] No custom tag named after an HTML/SVG element (`title`, `text`, `label`…)
 - [ ] Media queries use `screen.*` and are nested in the block
-- [ ] Dynamic values use `style` / `classList` / CSS variables
+- [ ] Dynamic values use `style` / class objects / CSS variables
 - [ ] `props.class` appended last where the component accepts it
 - [ ] No new `!important`, no commented-out CSS
 
@@ -764,11 +939,11 @@ Highest-value targets (count of `css({` calls):
 
 | File | Calls |
 | --- | --- |
-| `src/~activity/view/blocks/activities/ProgramSessionRow.tsx` | 19 |
+| `src/~activities/view/blocks/activities/ProgramSessionRow.tsx` | 19 |
 | `src/~app/view/blocks/homepage/HomepageExploreCTA.tsx` | 18 |
-| `src/~activity/view/blocks/activities/ProgramCard.tsx` | 17 |
+| `src/~activities/view/blocks/activities/ProgramCard.tsx` | 17 |
 | `src/~app/view/blocks/global/AppFooter.card.tsx` | 14 |
-| `src/~activity/view/blocks/activitydetail/ActivityDetailTable.tsx` | 14 |
+| `src/~activities/view/blocks/activitydetail/ActivityDetailTable.tsx` | 14 |
 
 Migration steps:
 
@@ -800,7 +975,7 @@ regressions, add to `eslint.config.js`:
   },
   {
     selector: "JSXAttribute[name.name='class'] TemplateLiteral",
-    message: 'Use classList or nested CSS selectors instead of template literals.',
+    message: 'Use class arrays/objects or nested CSS selectors instead of template literals.',
   },
 ],
 ```

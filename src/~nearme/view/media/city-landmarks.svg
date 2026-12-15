@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="230" viewBox="0 0 1680 230" fill="none">
+  <title>AllEvents city landmarks decorative skyline</title>
+  <desc>Thin pale-blue outline illustration of world landmarks along a baseline.</desc>
+  <g stroke="#8D98E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".96">
+    <path d="M0 222H1680"/>
+    <!-- left minarets -->
+    <path d="M18 222V116l8-12 8 12v106M20 116h12M20 135h12M21 104V91h10v13M22 91l4-8 4 8M23 178h10M25 222v-31h6v31"/>
+    <path d="M54 222v-55l8-10 8 10v55M57 167h10M58 183h8M59 157v-10h6v10M60 147l2-7 2 7"/>
+    <path d="M85 222v-57l8-10 8 10v57M88 165h10M89 181h8M90 155v-9h6v9"/>
+    <!-- Taj Mahal -->
+    <path d="M111 222v-66q0-45 51-66q51 21 51 66v66M121 156q0-37 41-54q41 17 41 54"/>
+    <path d="M155 90q7-8 7-17V60m-5 0h10m-5-1v-9m-4 4h8m-4-4-4-6h8z"/>
+    <path d="M125 222v-62h74v62M137 222v-43h50v43M145 222v-31h34v31"/>
+    <path d="M130 160q0-23 13-31q13 8 13 31M168 160q0-23 13-31q13 8 13 31"/>
+    <path d="M111 174h-12v-13l12-6M213 174h12v-13l-12-6M99 174v48m126-48v48"/>
+    <!-- small dome and minarets -->
+    <path d="M240 222v-49l17-14 17 14v49M246 173h22M250 159v-10h14v10M257 149v-8m-4 8h8"/>
+    <!-- pagoda -->
+    <path d="M292 222l16-11h119l16 11M302 211l13-9h93l13 9M315 202l-10-9h112l-10 9M305 193h112M320 193l-8-11h80l-8 11M312 182h96M326 182l-7-11h68l-7 11M319 171h82M331 171l-6-11h58l-6 11M325 160h70M338 160l-5-11h44l-5 11M333 149h44"/>
+    <path d="M348 149v-17h14v17M351 132v-14h8v14M355 118V99m-7 10h14m-7-10-5-8h10z"/>
+    <!-- low classical building -->
+    <path d="M450 222v-31l42-13 42 13v31M444 191h96M460 222v-23h64v23M472 199v23m20-23v23m20-23v23"/>
+    <!-- torii gate -->
+    <path d="M625 222v-69m94 69v-69M615 153h114M608 145h128l-9 8H617zM643 145v-22h58v22M650 123v-14h44v14M671 109V97"/>
+    <!-- Ferris wheel -->
+    <circle cx="820" cy="169" r="66"/><circle cx="820" cy="169" r="10"/>
+    <circle cx="820" cy="169" r="48"/>
+    <path d="M820 103v132M754 169h132M773 122l94 94m0-94-94 94M820 103l-9-12h18zM805 235l-13 17h56l-13-17M820 179v56M785 235h70"/>
+    <g fill="none">
+      <circle cx="820" cy="103" r="4"/><circle cx="853" cy="112" r="4"/><circle cx="877" cy="136" r="4"/>
+      <circle cx="886" cy="169" r="4"/><circle cx="877" cy="202" r="4"/><circle cx="853" cy="226" r="4"/>
+      <circle cx="787" cy="226" r="4"/><circle cx="763" cy="202" r="4"/><circle cx="754" cy="169" r="4"/>
+      <circle cx="763" cy="136" r="4"/><circle cx="787" cy="112" r="4"/>
+    </g>
+    <!-- obelisk -->
+    <path d="M930 222l18-115 18 115M937 177h22M941 149h14M944 127h8M948 107v-13l-5 13M930 222h36"/>
+    <!-- Leaning Tower of Pisa -->
+    <path d="M1010 222l21-105 55 10-21 105zM1024 125l53 10M1020 145l53 10M1016 165l53 10M1012 185l53 10M1008 205l53 10"/>
+    <path d="M1028 116l5-15 55 10-5 15M1033 101l3-12 55 10-3 12M1040 89l-2-9 55 9-2 10"/>
+    <path d="M1023 135l-5 3m50 7 5-3m-55 23 5-3m45 18 5-3"/>
+    <!-- Eiffel Tower -->
+    <path d="M1154 222l22-125 22 125M1154 222h44M1162 183h28M1167 153h18M1170 130h12M1173 112h6M1176 97V81m-7 141 7-45 7 45M1167 153h18M1163 183l26 39M1189 183l-26 39"/>
+    <path d="M1167 111h18l-4-7h-10zM1169 97h14M1173 81h6"/>
+    <!-- skyline buildings -->
+    <path d="M1220 222v-57h24v57M1225 165v-12h14v12M1229 153v-10h6v10M1232 143v-8"/>
+    <path d="M1260 222v-42h52v42M1267 180v-17h38v17M1273 163v-8h26v8M1286 155v-13"/>
+    <path d="M1322 222v-72h22v72M1326 150v-14h14v14M1333 136v-12m-5 12h10"/>
+    <path d="M1360 222v-39h67v39M1367 183v-17h53v17M1373 166v-8h41v8"/>
+    <!-- Statue of Liberty -->
+    <path d="M1495 222l10-73 12-13 12 13 10 73M1505 149l-8-20 10-9 10 9-10 20M1517 130l-2-18m-8 8-10-10m20 9 12-13m-17 6 1-19m-7 20-3-18"/>
+    <path d="M1503 222v-31h36v31M1499 191h44M1507 178h28M1510 163h22"/>
+    <path d="M1518 112l-4-12m4 12 8-10m-8 10 1-15"/>
+    <!-- right-side city outline and small details -->
+    <path d="M1560 222v-53h20v53M1564 169v-12h12v12M1570 157v-9m-5 9h10"/>
+    <path d="M1595 222v-33h32v33M1600 189v-12h22v12M1611 177v-8"/>
+    <path d="M1640 222v-65l10-13 10 13v65M1644 157h12M1645 177h10M1646 197h8"/>
+    <!-- fine decorative ground strokes -->
+    <path d="M0 214h14m42 0h20m30 0h16m114 0h25m180 0h25m92 0h28m103 0h26m102 0h20m100 0h20m94 0h24m85 0h20m100 0h28m70 0h20m100 0h20"/>
+  </g>
+</svg>

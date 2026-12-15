@@ -17,9 +17,12 @@ export {
 export type { DatePreset } from './format';
 export {
   initIntl,
-  intlLocale as intlLocale,
-  intlTimeZone as intlTimeZone,
+  initRequestIntl,
+  intlLocale,
+  intlTimeZone,
+  renderedIntl,
 } from './locale';
+export type { RequestIntl } from './locale';
 export {
   browserTimezone,
   timezoneName,

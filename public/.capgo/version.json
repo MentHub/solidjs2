@@ -1,0 +1,13 @@
+{
+  "build": 36,
+  "version-label": "0.5",
+  "version-build": 0,
+  "packages": {
+    "android": {
+      "0.4": {}
+    },
+    "ios": {
+      "0.4": {}
+    }
+  }
+}

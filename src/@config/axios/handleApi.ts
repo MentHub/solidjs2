@@ -1,7 +1,9 @@
-// import { AppStore } from '@app/data/store/App.store';
+import { AppStore } from '@app/data/store/App.store';
+import { isBrowserLive, onBrowser } from '@config/solidjs/browser';
+import { isServer } from '@solidjs/web';
 import type { AxiosError, AxiosResponse } from 'axios';
+import Swal from 'sweetalert2';
 import { socket } from './websocket';
-// import Swal from 'sweetalert2';
 
 /**
  * @example
@@ -40,6 +42,19 @@ export const handleApi = <D>({
   ) => void;
   hideErrorAlert?: boolean;
 }): Promise<TStoreResponse<{ res: D; req: undefined }>> => {
+  if (setResponse) {
+    // A call that writes a store is a browser call: the server can't keep
+    // the result (store writes are skipped there), and during hydration the
+    // store must still hold what the server rendered. SSR data goes through
+    // `createHandleApiResource` instead.
+    if (isServer) return Promise.resolve({});
+    if (!isBrowserLive())
+      return new Promise((resolve) =>
+        onBrowser(() =>
+          resolve(handleApi({ route, setResponse, hideErrorAlert }))
+        )
+      );
+  }
   const ws = socket._on ? route.ws : undefined;
   // ws messages without _id are one-way: no response will arrive
   const isOneWay = !!ws && !ws._id;
@@ -143,25 +158,32 @@ const processResponse = <
   responseBody: T,
   hideErrorAlert: boolean
 ) => {
-  // const { appStore, setAppStore } = AppStore;
+  // SSR: no alerts. The server's responses are adopted at hydration without
+  // re-running this, so a server-side failure never pops up in the browser.
+  if (isServer) return;
+  const { appStore, setAppStore } = AppStore;
   if (responseBody.isResponseError) {
-    // if (responseBody.error?.requirelogin && appStore.state.loggedIn === true) {
-    //   setAppStore('state', { loggedIn: false, user: undefined });
-    // }
+    // session expired (or signed out elsewhere): the app shows logged out
+    if (responseBody.error?.requirelogin && appStore.state.loggedIn === true) {
+      setAppStore((s) => {
+        s.state.loggedIn = false;
+        s.state.user = undefined;
+      });
+    }
     if (responseBody.message || !responseBody.error) {
-      // if (!hideErrorAlert)
-      //   Swal.fire({
-      //     icon: 'error',
-      //     text: responseBody.message || 'Connection error',
-      //   });
+      if (!hideErrorAlert)
+        void Swal.fire({
+          icon: 'error',
+          text: responseBody.message || 'Connection error',
+        });
     }
   } else {
     if (responseBody.message) {
-      // Swal.fire({
-      //   icon: 'success',
-      //   text: responseBody.message,
-      //   timer: 2000,
-      // });
+      void Swal.fire({
+        icon: 'success',
+        text: responseBody.message,
+        timer: 2000,
+      });
     }
   }
 };

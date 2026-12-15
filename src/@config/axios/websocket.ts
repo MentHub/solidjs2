@@ -1,6 +1,3 @@
-// import { _log } from './_log';
-// import { websocketMessageHandler } from './messageHandler/websocketMessageHandler';
-
 const CONFIG = {
   WS_URL: import.meta.env.VITE_WS_URL as string,
   RESEND_INTERVAL_MS: 2000,
@@ -66,6 +63,12 @@ export const socket = {
   _heartbeatTimer: undefined as number | undefined,
   _reconnectTimer: undefined as number | undefined,
   _reconnectAttempts: 0,
+  /**
+   * Server-pushed messages (not pongs, ACKs or answers to a request). Set by
+   * the app (`@app/utils/messageHandler/websocketMessageHandler`), so this
+   * transport stays project-agnostic.
+   */
+  onMessage: undefined as ((msg: any) => void) | undefined,
 
   start() {
     if (this._on) return;
@@ -185,7 +188,7 @@ export const socket = {
         return;
       }
 
-      // websocketMessageHandler(msg);
+      this.onMessage?.(msg);
     };
 
     ws.onclose = () => {
@@ -258,17 +261,15 @@ export const socket = {
 
     if (queue) {
       if (!payload._id) {
-        // _log(`_id is required for queuable message`);
+        // eslint-disable-next-line no-console
+        console.warn('[WS] _id is required for a queued message', payload);
         return;
       }
       if (handle) {
-        const timeout = window.setTimeout(
-          () => {
-            // handle.error - connection error
-            this._pendingRequests.delete(payload._id);
-          },
-          expire - now + 120_000
-        );
+        const timeout = window.setTimeout(() => {
+          // handle.error - connection error
+          this._pendingRequests.delete(payload._id);
+        }, expire - now + 120_000);
         this._pendingRequests.set(payload._id, { handle, timeout });
       }
 

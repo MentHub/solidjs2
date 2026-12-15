@@ -6,10 +6,10 @@ declare global {
   const __CAPACITOR__: boolean;
   const __PROD__: boolean;
   const __TEST__: boolean;
+  /** SSR build (vite.config.ssr.ts); false for CSR and the Capacitor apps */
+  const __SSR__: boolean;
 
-  declare type TStoreResponse<
-    D extends { res: any; req?: any } = { res: any }
-  > = {
+  type TStoreResponse<D extends { res: any; req?: any } = { res: any }> = {
     reFetch?: () => void;
     updatedAt?: Date;
     dataUpdatedAt?: Date;

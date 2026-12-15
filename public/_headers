@@ -1,0 +1,14 @@
+https://:version.menthub.in/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+
+/.web-app-origin-association
+  Content-Type: application/json
